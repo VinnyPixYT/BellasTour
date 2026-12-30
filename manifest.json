@@ -1,0 +1,9 @@
+{
+  "name": "BellasTour",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/VinnyPixYT/BellasTour",
+  "description": "Touching Bella starts a forced tricycle tour of the map instead of ringing her bell or attacking. Close-up intro, a rear footplate for the rider, voice lines, and a return trip.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

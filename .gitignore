@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+artifacts/
+.vs/
+.idea/
+*.user
+*.suo
+*.zip
+*.nupkg
+.DS_Store
+Thumbs.db
