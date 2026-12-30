@@ -11,7 +11,7 @@ namespace BellasTour
     {
         public const string PluginGuid = "VinnyPixYT.BellasTour";
         public const string PluginName = "Bella's Tour";
-        public const string PluginVersion = "1.0.1";
+        public const string PluginVersion = "1.0.2";
 
         internal static ManualLogSource Log { get; private set; }
         internal static TourConfig Settings { get; private set; }

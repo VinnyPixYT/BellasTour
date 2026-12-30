@@ -5,6 +5,7 @@ namespace BellasTour.Configuration
     internal sealed class TourConfig
     {
         public ConfigEntry<bool> Enabled { get; }
+        public ConfigEntry<float> TapRange { get; }
 
         public ConfigEntry<float> TourSpeed { get; }
         public ConfigEntry<int> MaxStops { get; }
@@ -28,6 +29,12 @@ namespace BellasTour.Configuration
             Enabled = file.Bind(
                 "General", "Enabled", true,
                 "If false, Bella behaves like the unmodded game.");
+
+            TapRange = file.Bind(
+                "General", "TapRange", 4.5f,
+                new ConfigDescription(
+                    "Maximum distance between Bella and the player who tapped/hit her for the tap to start a tour. Standing in front of her never starts a tour.",
+                    new AcceptableValueRange<float>(1f, 8f)));
 
             TourSpeed = file.Bind(
                 "Tour", "Speed", 6.5f,

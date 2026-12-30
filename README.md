@@ -1,8 +1,8 @@
 # Bella's Tour
 
-A R.E.P.O. mod that replaces Bella's touch reaction with a forced sightseeing tour.
+A R.E.P.O. mod that gives Bella a forced sightseeing tour when you tap her.
 
-In the base game, touching Bella (the tricycle enemy, `EnemyTricycle` in the game files) makes her ring her bell and eventually attack. With this mod, the first tap starts a tour instead:
+In the base game, blocking Bella (the tricycle enemy, `EnemyTricycle` in the game files) makes her ring her bell and eventually attack. With this mod, deliberately tapping/hitting Bella starts a tour instead, while simply standing in front of her or blocking her path keeps the vanilla bell/attack behaviour:
 
 1. The camera cuts to a close-up of Bella and her tricycle, and she asks: **"Want to go explore?"**
 2. You are planted on a rear footplate behind her seat and cannot jump, walk, grab, or tumble off.
@@ -13,7 +13,7 @@ All players in a lobby should install the mod. The host drives the tricycle and 
 
 ## Features
 
-- Replaces Bella's bell/attack reaction to being touched (including grabbing or hitting her at close range).
+- Starts a tour only when a player deliberately taps/hits Bella at close range. Standing in front of her, blocking her path, or merely being nearby never starts a tour.
 - Third-person close-up intro camera with a short transition.
 - Synthesized voice lines using the game's built-in Klattersynth TTS, plus optional on-screen subtitles.
 - Forced ride on a generated rear step behind Bella's seat. The rider's robot stays upright with its feet on the step; no input is accepted until the tour ends.
@@ -40,6 +40,7 @@ The config file is created at `BepInEx/config/VinnyPixYT.BellasTour.cfg` (in the
 | Section | Key | Default | Description |
 | --- | --- | --- | --- |
 | General | `Enabled` | `true` | Turn the behaviour on or off. |
+| General | `TapRange` | `4.5` | Maximum distance between Bella and the player who tapped her. |
 | Tour | `Speed` | `6.5` | Tricycle speed during the tour. |
 | Tour | `MaxStops` | `16` | Maximum number of stops spread across the level before returning. |
 | Tour | `MinStopSpacing` | `5` | Minimum spacing between chosen stops. |
@@ -57,8 +58,8 @@ If a future game update moves Bella's seat, adjust `SeatOffsetX`, `SeatOffsetY`,
 
 ## How it works
 
-- `EnemyTricyclePatches` Harmony-patches `EnemyTricycle.Awake`, `GotoBellState`, `SetState`, and `SetStateRPC`.
-- When vanilla would enter a bell state because a nearby player touched, grabbed, or hit Bella, the mod starts a tour for that player instead.
+- `EnemyTricyclePatches` Harmony-patches `EnemyTricycle.Awake`, `OnHurt`, `SetState`, and `SetStateRPC`.
+- A tour starts only from `EnemyTricycle.OnHurt` (a deliberate tap/hit) and only when a valid player is within `TapRange`. `GotoBellState` is not intercepted, so blocking Bella's NavMesh path still produces her normal bell/attack reaction instead of a tour.
 - The tricycle is put into an unused custom `EnemyTricycle.State` value (`99`), so its own state machine stops running while the tour controller takes over.
 - On the host, `TourController` selects spread-out `LevelPoint` destinations, orders them, and drives Bella with her existing `NavMeshAgent` and `EnemyRigidbody` following behaviour. It does not require SelfMovingCart.
 - The rider's client locks the local `PlayerController` (kinematic, input-disabled, no collision, no turn) and places it on a seat point computed from the tricycle's renderer bounds and rear collider surface. The host sends that local seat offset to every client so everyone sees the same mounting point.
@@ -92,7 +93,7 @@ The built plugin is written to `bin/Release/BellasTour.dll`. The project referen
 
 - Built for the Unity 6 R.E.P.O. assembly layout (Game `EnemyTricycle` state machine, Photon PUN, Klattersynth TTS).
 - Does not modify game assets or require an asset bundle.
-- Other mods that also patch `EnemyTricycle.GotoBellState`, `SetState`, or the tricycle's NavMeshAgent may change how the tour behaves. The mod is self-contained and does not depend on SelfMovingCart or TalkingCart.
+- Other mods that also patch `EnemyTricycle.OnHurt`, `SetState`, or the tricycle's NavMeshAgent may change how the tour behaves. The mod is self-contained and does not depend on SelfMovingCart or TalkingCart.
 
 ## License
 

@@ -18,9 +18,9 @@ namespace BellasTour.Patches
             }
         }
 
-        [HarmonyPatch("GotoBellState")]
+        [HarmonyPatch("OnHurt")]
         [HarmonyPrefix]
-        private static bool GotoBellStatePrefix(EnemyTricycle __instance)
+        private static bool OnHurtPrefix(EnemyTricycle __instance)
         {
             TourController tour = __instance.GetComponent<TourController>();
             if (tour != null && tour.Phase != TourPhase.None)
@@ -33,12 +33,12 @@ namespace BellasTour.Patches
                 return true;
             }
 
-            if (!CanStartFromState(__instance.currentState))
+            if (!CanStartFromTap(__instance.currentState))
             {
                 return true;
             }
 
-            PlayerAvatar target = FindTouchingPlayer(__instance);
+            PlayerAvatar target = FindTappingPlayer(__instance);
             if (target == null)
             {
                 return true;
@@ -47,7 +47,7 @@ namespace BellasTour.Patches
             int targetViewId = target.photonView != null ? target.photonView.ViewID : 0;
             if (targetViewId > 0 && TourController.AnyActiveRider(targetViewId))
             {
-                return false;
+                return true;
             }
 
             if (tour == null)
@@ -75,14 +75,11 @@ namespace BellasTour.Patches
             tour?.HandleNativeStateApplied((EnemyTricycle.State)newStateInt);
         }
 
-        private static bool CanStartFromState(EnemyTricycle.State state)
+        private static bool CanStartFromTap(EnemyTricycle.State state)
         {
             switch (state)
             {
                 case EnemyTricycle.State.Spawn:
-                case EnemyTricycle.State.BellRing:
-                case EnemyTricycle.State.BellRing2:
-                case EnemyTricycle.State.BellRing3:
                 case EnemyTricycle.State.StateBeforeAttack:
                 case EnemyTricycle.State.AttackTell:
                 case EnemyTricycle.State.AttackTellShort:
@@ -99,25 +96,23 @@ namespace BellasTour.Patches
             }
         }
 
-        private static PlayerAvatar FindTouchingPlayer(EnemyTricycle tricycle)
+        private static PlayerAvatar FindTappingPlayer(EnemyTricycle tricycle)
         {
-            PlayerAvatar blocked = ReflectionHelper.GetField<PlayerAvatar>(tricycle, "isBlockedByPlayerAvatar");
-            if (IsUsable(blocked))
-            {
-                return blocked;
-            }
-
             Enemy enemy = tricycle.GetComponent<Enemy>();
-            EnemyRigidbody enemyRigidbody = ReflectionHelper.GetField<EnemyRigidbody>(enemy, "Rigidbody");
-            PlayerAvatar grabbed = ReflectionHelper.GetField<PlayerAvatar>(enemyRigidbody, "onGrabbedPlayerAvatar");
-            if (IsUsable(grabbed))
+            Transform center = enemy != null && enemy.CenterTransform != null ? enemy.CenterTransform : tricycle.transform;
+            float range = Mathf.Clamp(BellasTourPlugin.Settings.TapRange.Value, 1f, 8f);
+            PlayerAvatar nearby = SemiFunc.PlayerGetNearestPlayerAvatarWithinRange(range, center.position, false);
+            if (!IsUsable(nearby))
             {
-                return grabbed;
+                return null;
             }
 
-            Transform center = enemy != null && enemy.CenterTransform != null ? enemy.CenterTransform : tricycle.transform;
-            PlayerAvatar nearby = SemiFunc.PlayerGetNearestPlayerAvatarWithinRange(4.5f, center.position, false);
-            return IsUsable(nearby) ? nearby : null;
+            if (Mathf.Abs(nearby.transform.position.y - center.position.y) > 2.8f)
+            {
+                return null;
+            }
+
+            return nearby;
         }
 
         private static bool IsUsable(PlayerAvatar player)

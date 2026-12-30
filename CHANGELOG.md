@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- The tour now starts only when a player deliberately taps/hits Bella.
+- Standing in front of Bella or blocking her path no longer starts a tour; that keeps the vanilla bell/attack reaction.
+- Added `TapRange` config (default 4.5m) to control how close the tapping player must be.
+
 ## 1.0.1
 
 - Updated the package description.
